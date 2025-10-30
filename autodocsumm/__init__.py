@@ -597,45 +597,36 @@ class AutoDocSummDirective(SphinxDirective):
     optional_arguments = 0
 
     def run(self):
+        """Generate autosummary documentation for the specified object."""
         reporter = self.state.document.reporter
-
-        try:
-            source, lineno = reporter.get_source_and_line(self.lineno)
-        except AttributeError:
-            source, lineno = (None, None)
-
-        # look up target Documenter
-        objtype = self.name[4:-4]  # strip prefix (auto-) and suffix (-summ).
-        doccls = self.env.app.registry.documenters[objtype]
-
-        self.options['autosummary-force-inline'] = "True"
-        self.options['autosummary'] = "True"
-        if 'no-members' not in self.options:
-            self.options['members'] = ""
-
-        # process the options with the selected documenter's option_spec
-        try:
-            documenter_options = process_documenter_options(doccls, self.config,
-                                                            self.options)
-        except (KeyError, ValueError, TypeError) as exc:
-            # an option is either unknown or has a wrong type
-            logger.error(
-                'An option to %s is either unknown or has an invalid '
-                'value: %s', self.name, exc,
-                location=(self.env.docname, lineno))
-            return []
-
-        # generate the output
-        params = DocumenterBridge(self.env, reporter, documenter_options,
-                                  lineno, self.state)
-        documenter = doccls(params, self.arguments[0])
-        documenter.add_autosummary()
-
-        node = nodes.paragraph()
-        node.document = self.state.document
-        self.state.nested_parse(params.result, 0, node)
-
-        return node.children
+    
+        # Get the object name from arguments
+        object_name = self.arguments[0]
+    
+        # Determine which documenter to use based on directive name
+        if self.name == 'autoclasssumm':
+            documenter_class = AutoSummClassDocumenter
+        elif self.name == 'automodulesumm':
+            documenter_class = AutoSummModuleDocumenter
+        else:
+            # Fallback - try to determine from the object
+            documenter_class = AutoSummModuleDocumenter
+    
+        # Process options
+        options = process_documenter_options(
+            documenter_class, self.config, self.options
+        )
+    
+        # Create documenter bridge
+        bridge = DocumenterBridge(
+            self.env, reporter, options, self.lineno, self.state
+        )
+    
+        # Create and run documenter
+        documenter = documenter_class(bridge, object_name)
+        documenter.generate()
+    
+        return bridge.result
 
 
 def setup(app):
