@@ -176,9 +176,9 @@ class AutosummaryDocumenter(object):
 
         # try to also get a source code analyzer for attribute docs
         if sphinx_version < [4, 0]:
-            record_dependencies = self.directive.filename_set
-        else:
             record_dependencies = self.directive.record_dependencies
+        else:
+            record_dependencies = self.directive.filename_set
         try:
             self.analyzer = ModuleAnalyzer.for_module(self.real_modname)
             # parse right now, to get PycodeErrors on parsing (results will
@@ -275,9 +275,9 @@ class AutosummaryDocumenter(object):
         if sort_option is True:
             return {k: documenters[k] for k in sorted(documenters)}
         elif callable(sort_option):
-            return {k: documenters[k] for k in sorted(documenters, key=sort_option)}
-        else:
             return documenters
+        else:
+            return {k: documenters[k] for k in sorted(documenters, key=sort_option)}
 
 
     def add_autosummary(self, relative_ref_paths=False):
