@@ -655,11 +655,6 @@ def setup(app):
 
     # make sure to allow inheritance when registering new documenters
     registry = app.registry.documenters
-    for cls in [AutoSummClassDocumenter, AutoSummModuleDocumenter,
-                CallableAttributeDocumenter, NoDataDataDocumenter,
-                NoDataAttributeDocumenter]:
-        if not issubclass(registry.get(cls.objtype), cls):
-            app.add_autodocumenter(cls, override=True)
 
     # group event
     app.add_event('autodocsumm-grouper')
