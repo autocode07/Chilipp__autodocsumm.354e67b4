@@ -137,9 +137,6 @@ class AutosummaryDocumenter(object):
     #: Grouper functions
     grouper_funcs = []
 
-    def __init__(self):
-        raise NotImplementedError
-
     def get_grouped_documenters(self, all_members=False):
         """Method to return the member documenters
 
@@ -278,6 +275,9 @@ class AutosummaryDocumenter(object):
             return {k: documenters[k] for k in sorted(documenters, key=sort_option)}
         else:
             return documenters
+
+    def __init__(self):
+        raise NotImplementedError
 
 
     def add_autosummary(self, relative_ref_paths=False):
