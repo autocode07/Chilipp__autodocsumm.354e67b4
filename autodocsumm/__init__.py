@@ -530,19 +530,17 @@ def dont_document_data(config, fullname):
     -------
     bool
         Whether the data of `fullname` should be excluded or not"""
-    if config.document_data is True:
-        document_data = [re.compile('.*')]
-    else:
-        document_data = config.document_data
-    if config.not_document_data is True:
-        not_document_data = [re.compile('.*')]
-    else:
-        not_document_data = config.not_document_data
-    return (
-            # data should not be documented
-            (any(re.match(p, fullname) for p in not_document_data)) or
-            # or data is not included in what should be documented
-            (not any(re.match(p, fullname) for p in document_data)))
+    # If document_data is False, don't document any data
+    if not getattr(config, 'document_data', True):
+        return True
+    
+    # If fullname is in the not_document_data list, don't document it
+    not_document_list = getattr(config, 'not_document_data', [])
+    if fullname in not_document_list:
+        return True
+    
+    # Otherwise, document it
+    return False
 
 
 class NoDataDataDocumenter(CallableDataDocumenter):
