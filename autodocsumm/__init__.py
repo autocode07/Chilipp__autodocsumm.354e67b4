@@ -176,11 +176,10 @@ class AutosummaryDocumenter(object):
 
         # try to also get a source code analyzer for attribute docs
         if sphinx_version < [4, 0]:
-            record_dependencies = self.directive.filename_set
+            pass
         else:
             record_dependencies = self.directive.record_dependencies
         try:
-            self.analyzer = ModuleAnalyzer.for_module(self.real_modname)
             # parse right now, to get PycodeErrors on parsing (results will
             # be cached anyway)
             self.analyzer.find_attr_docs()
@@ -193,13 +192,10 @@ class AutosummaryDocumenter(object):
                 record_dependencies.add(self.module.__file__)
         else:
             record_dependencies.add(self.analyzer.srcname)
-
-        self.env.temp_data['autodoc:module'] = self.modname
         if self.objpath:
             self.env.temp_data['autodoc:class'] = self.objpath[0]
 
         if not self.options.autosummary_force_inline:
-            docstring = self.get_doc() or []
             autodocsumm_directive = '.. auto%ssumm::' % self.objtype
             for s in chain.from_iterable(docstring):
                 if autodocsumm_directive in s:
@@ -215,8 +211,6 @@ class AutosummaryDocumenter(object):
 
         want_all = all_members or self.options.inherited_members or \
             self.options.members is ALL
-        # find out which members are documentable
-        members_check_module, members = self.get_object_members(want_all)
 
         # remove members given by exclude-members
         if self.options.exclude_members:
@@ -243,10 +237,6 @@ class AutosummaryDocumenter(object):
             documenter = classes[-1](self.directive, full_mname, self.indent)
             memberdocumenters.append((documenter,
                                       members_check_module and not isattr))
-
-        member_order = (
-            self.options.member_order or self.env.config.autodoc_member_order
-        )
         try:
             memberdocumenters = self.sort_members(
                 memberdocumenters, member_order
@@ -256,8 +246,6 @@ class AutosummaryDocumenter(object):
 
         documenters = {}
         for e in memberdocumenters:
-            section = self.member_sections.get(
-                e[0].member_order, 'Miscellaneous')
             if self.env.app:
                 e[0].parse_name()
                 e[0].import_object()
