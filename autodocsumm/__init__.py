@@ -237,8 +237,7 @@ class AutosummaryDocumenter(object):
             classes.sort(key=lambda cls: cls.priority)
             # give explicitly separated module name, so that members
             # of inner classes can be documented
-            full_mname = self.modname + '::' + \
-                '.'.join(self.objpath + [mname])
+            full_mname = self.modname + '::' + '.'.join(self.objpath + [mname])
 
             documenter = classes[-1](self.directive, full_mname, self.indent)
             memberdocumenters.append((documenter,
