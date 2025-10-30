@@ -554,10 +554,6 @@ class NoDataDataDocumenter(CallableDataDocumenter):
     def __init__(self, *args, **kwargs):
         super(NoDataDataDocumenter, self).__init__(*args, **kwargs)
         fullname = '.'.join(self.name.rsplit('::', 1))
-        if hasattr(self.env, 'config') and dont_document_data(
-                self.env.config, fullname):
-            self.options = Options(self.options)
-            self.options.annotation = ' '
 
 
 class NoDataAttributeDocumenter(CallableAttributeDocumenter):
