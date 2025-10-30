@@ -472,13 +472,6 @@ class CallableAttributeDocumenter(AttributeDocumenter):
 
     priority = AttributeDocumenter.priority + 0.1
 
-    def format_args(self):
-        # for classes, the relevant signature is the __init__ method's
-        callmeth = self.get_attr(self.object, '__call__', None)
-        if callmeth is None:
-            return None
-        return process_signature(callmeth)
-
     def get_doc(self, *args, **kwargs):
         """Reimplemented  to include data from the call method"""
         content = self.env.config.autodata_content
