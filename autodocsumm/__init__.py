@@ -452,9 +452,9 @@ class CallableDataDocumenter(DataDocumenter):
         calldocstring = self.get_attr(
             self.get_attr(self.object, '__call__', None), '__doc__')
         if docstrings:
-            docstrings[0] += calldocstring
-        else:
             docstrings.append(calldocstring + '\n')
+        else:
+            docstrings[0] += calldocstring
 
         doc = []
         for docstring in docstrings:
